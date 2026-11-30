@@ -29,7 +29,9 @@ jobs:
           if [ ! -f ".env.example" ]; then
             touch .env.example
           fi
-          ls -la
+          if [ ! -f "local.properties" ] && [ -n "$ANDROID_HOME" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > local.properties
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -44,9 +46,9 @@ jobs:
         run: |
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --console=plain
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --console=plain
           fi
 
       - name: Upload APK Artifact
